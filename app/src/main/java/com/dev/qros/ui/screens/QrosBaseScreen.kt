@@ -91,6 +91,8 @@ fun QrosMainScreen(viewModel: QrosViewModel) {
     val qrosUiState by viewModel.qrosUiState.collectAsStateWithLifecycle()
     val scanSummaryState by viewModel.scanSummaryState.collectAsStateWithLifecycle()
     val cameraScreenState by viewModel.cameraScreenState.collectAsStateWithLifecycle()
+    val summaryScreenState by viewModel.scanSummaryState.collectAsStateWithLifecycle()
+
     val vCardDataState by viewModel.vCardDataState.collectAsStateWithLifecycle()
     var showAddNewQrContent by rememberSaveable { mutableStateOf(false) }
 
@@ -218,6 +220,9 @@ fun QrosMainScreen(viewModel: QrosViewModel) {
                             scanSummaryState = scanSummaryState,
                             retryOnError = {
                                 // TODO: add a retry function to the view model
+                            },
+                            onItemClick = { summaryScanItem ->
+                                viewModel.updateCheckedList(summaryScanItem)
                             }
                         )
                     }

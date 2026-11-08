@@ -60,18 +60,19 @@ import com.dev.qros.model.QrosUiState
 import com.dev.qros.model.Scan
 import com.dev.qros.model.ScanType
 import com.dev.qros.model.SummaryScanItem
+import com.dev.qros.model.SummaryScreenState
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
 fun SummaryScreen(
-    scanSummaryState: QrosUiState<List<Scan>>,
+    scanSummaryState: QrosUiState<SummaryScreenState>,
     retryOnError: () -> Unit = {},
     onItemClick: (SummaryScanItem) -> Unit = {}
 ) {
     //TODO: Consider "my scans, recent scans, favorites, all scans"
     Scaffold(
-
+        modifier = Modifier.fillMaxSize(),
     ) {
         when (scanSummaryState) {
             is QrosUiState.Loading -> {
@@ -81,7 +82,7 @@ fun SummaryScreen(
                 // TODO: Consider adding a favorites feature to the list item
                 val scanList = scanSummaryState.data
                 SummarySuccessScreen(
-                    scanList = scanList,
+                    scanList = scanList.scanHistory,
                     onItemClick = { summaryScanItem -> onItemClick(summaryScanItem) }
                 )
             }
@@ -403,7 +404,13 @@ fun SummaryScreenError(
 @Preview
 @Composable
 fun PreviewSummaryLoadingScreen() {
-    SummaryLoadingScreen()
+    Column(
+        Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        SummaryLoadingScreen()
+    }
 }
 
 @Preview
@@ -421,7 +428,13 @@ fun PreviewSummaryScreenError() {
 @Preview
 @Composable
 fun PreviewSummaryScreenTopBar() {
-    SummaryScreenTopBar()
+   Column(
+       verticalArrangement = Arrangement.Center,
+       horizontalAlignment = Alignment.CenterHorizontally,
+       modifier = Modifier.fillMaxSize()
+   ) {
+       SummaryScreenTopBar()
+   }
 }
 
 @Preview

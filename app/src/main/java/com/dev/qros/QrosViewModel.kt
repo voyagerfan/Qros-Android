@@ -4,7 +4,6 @@ import android.graphics.Bitmap
 import android.util.Log
 import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.ImageProxy
-import androidx.compose.runtime.toMutableStateList
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dev.qros.extensions.toContactInfo
@@ -28,17 +27,19 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.Writer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.dev.qros.model.SummaryScreenState
+import kotlinx.coroutines.flow.update
 
 
 @HiltViewModel
@@ -113,36 +114,29 @@ class QrosViewModel @Inject constructor(
 
     private val _isCheckListActive = MutableStateFlow(false)
     val isCheckListActive: StateFlow<Boolean> = _isCheckListActive.asStateFlow()
-    private val _checkedItems = MutableStateFlow<Set<String>>(emptySet())
-    val checkedItems: StateFlow<Set<String>> = _checkedItems.asStateFlow()
-
-    /*
-    TODO: create a data class called SummaryScreenState that holds the following:
-     - isCheckListActive
-     - checkedItems
-     - List of scans (from the database)
-    TODO: Wire up a combine call in scanSummaryState. Type Should be QrosUiState<SummaryScreenState>>
-     - should include: scanHistoryDao, _checkedItems, _isCheckListActive
-     - success -> data = SummaryScreenState(add all current params)
-     - error -> data = error
-     - loading -> loading
-     */
-    val scanSummaryState: StateFlow<QrosUiState<List<Scan>>> = scanHistoryDao
-        .getAllScans()
-        .map { list ->
-            if (list.isEmpty()) QrosUiState.Empty
-            else {
-                val scanList = list.map { it }
-                QrosUiState.Success(data = scanList)
-            }
-        }
-        .flowOn(Dispatchers.Default)
-        .catch { e -> emit(QrosUiState.Error(e)) }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = QrosUiState.Loading
+    private val _checkedItems = MutableStateFlow<Set<Int>>(emptySet())
+    val checkedItems: StateFlow<Set<Int>> = _checkedItems.asStateFlow()
+    private val _scanHistory = MutableStateFlow<List<Scan>>(emptyList())
+    val scanSummaryState: StateFlow<QrosUiState<SummaryScreenState>> = combine(
+        _isCheckListActive,
+        _checkedItems,
+        _scanHistory
+    ) { isListActive, selectedSummaryItems, scanList ->
+        val summaryScreenState = SummaryScreenState(
+            isCheckListActive = isListActive,
+            checkedItems = selectedSummaryItems
         )
+
+        val mappedScanList = scanList.map { it }
+        QrosUiState.Success(data = summaryScreenState.copy(scanHistory = mappedScanList)) as QrosUiState<SummaryScreenState>
+    }
+    .flowOn(Dispatchers.Default)
+    .catch { e -> emit(QrosUiState.Error(e)) }
+    .stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = QrosUiState.Loading
+    )
 
     /* ----------------- ViewModel Functions -------------------- */
 
@@ -288,5 +282,15 @@ class QrosViewModel @Inject constructor(
             isScanningEnabled = true,
             scanState = ScanState.Error(error = e)
         )
+    }
+
+    fun updateCheckedList(summaryScanItem: SummaryScanItem) {
+        _checkedItems.update { currentSet ->
+            if (summaryScanItem.isChecked) {
+                currentSet + summaryScanItem.scanInfo.uid
+            } else {
+                currentSet - summaryScanItem.scanInfo.uid
+            }
+        }
     }
 }
