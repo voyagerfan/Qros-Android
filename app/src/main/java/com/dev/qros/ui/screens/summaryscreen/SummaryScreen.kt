@@ -56,6 +56,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.dev.qros.extensions.extractContact
+import com.dev.qros.extensions.extractUrl
 import com.dev.qros.model.QrosUiState
 import com.dev.qros.model.Scan
 import com.dev.qros.model.ScanType
@@ -218,7 +220,7 @@ fun ScanItem(
         ) {
             Row {
                 Text(text = scanPrefix(scan.type))
-                Text(text = scan.payload ?: "")
+                Text(text = payloadParser(scan.type, scan.payload?.extractUrl()))
             }
             Text(text = scan.getFormattedTimestamp())
         }
@@ -255,11 +257,28 @@ fun IconForScanType(scanType: ScanType) {
     }
 }
 
-fun scanPrefix( scanType: ScanType): String {
+fun scanPrefix(scanType: ScanType): String {
     return when (scanType) {
         ScanType.URL -> "URL: "
         ScanType.CONTACT_INFO -> "Contact: "
         ScanType.UNKNOWN -> "Unknown"
+    }
+}
+
+/**
+ * Converts a known scan type, and it's associated payload, and returns a formatted string.
+ *
+ * @param scanType The type of scan.
+ * @param payload The payload of the Scan object
+ *
+ * return The formatted string.
+ */
+
+fun payloadParser(scanType: ScanType, payload: String?): String {
+    return when (scanType) {
+        ScanType.URL -> payload?.extractUrl() ?: "Unknown URL"
+        ScanType.CONTACT_INFO -> payload?.extractContact() ?: "Unknown Contact"
+        else -> "TODO: To implement"
     }
 }
 
@@ -460,5 +479,38 @@ fun PreviewScanItemUrl() {
 @Preview
 @Composable
 fun PreviewSummaryScreen() {
-    //SummaryScreen()
+
+    val mockVcardPayload = """
+        BEGIN:VCARD
+        VERSION:3.0
+        N:Doe;Jane;Elizabeth;Ms.;
+        FN:Jane Doe
+        ORG:Acme Technologies;Mobile Team
+        TITLE:Senior Android Developer
+        TEL;TYPE=CELL,VOICE:(555) 123-4567
+        TEL;TYPE=WORK,VOICE:(555) 987-6543
+        EMAIL;TYPE=PREF,INTERNET:jane.doe@example.com
+        ADR;TYPE=WORK:;;100 Tech Way;San Francisco;CA;94105;USA
+        BDAY:1992-08-15
+        URL:https://janedoe.dev
+        NOTE:Lead architect for core mobile apps.
+        END:VCARD
+    """.trimIndent()
+    val mockMeCardPayload = "MECARD:N:Doe,Jane;TEL:5551234567;EMAIL:jane.doe@example.com;NOTE:Senior Developer;BDAY:19920815;ADR:,,100 Tech Way,San Francisco,CA,94105,USA;URL:https://janedoe.dev;;"
+    val mockUrlPayload = "MEBKM:TITLE:Google;URL:https://www.google.com;;"
+
+    val mockScanList = listOf(
+        Scan(uid = 0, type = ScanType.URL, payload = mockUrlPayload, timestamp = System.currentTimeMillis()),
+        Scan(uid = 1, type = ScanType.CONTACT_INFO, payload = mockVcardPayload, timestamp = System.currentTimeMillis()),
+        Scan(uid = 2, type = ScanType.CONTACT_INFO, payload = mockMeCardPayload, timestamp = System.currentTimeMillis())
+    )
+
+    val mockQrosUiSummaryScreenState = QrosUiState.Success(
+        data = SummaryScreenState(
+            isCheckListActive = false,
+            checkedItems = emptySet(),
+            scanHistory = mockScanList)
+    )
+
+    SummaryScreen(scanSummaryState = mockQrosUiSummaryScreenState)
 }
