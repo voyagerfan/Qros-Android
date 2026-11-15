@@ -84,6 +84,7 @@ fun SummaryScreen(
                 // TODO: Consider adding a favorites feature to the list item
                 val scanList = scanSummaryState.data
                 SummarySuccessScreen(
+                    shouldShowCheckbox = scanList.isCheckListActive,
                     scanList = scanList.scanHistory,
                     onItemClick = { summaryScanItem -> onItemClick(summaryScanItem) }
                 )
@@ -482,6 +483,19 @@ fun PreviewSummaryScreen() {
     val mockQrosUiSummaryScreenState = QrosUiState.Success(
         data = SummaryScreenState(
             isCheckListActive = false,
+            checkedItems = emptySet(),
+            scanHistory = mockScanList)
+    )
+
+    SummaryScreen(scanSummaryState = mockQrosUiSummaryScreenState)
+}
+
+@Preview
+@Composable
+fun PreviewSummaryScreenWithCheckboxes() {
+    val mockQrosUiSummaryScreenState = QrosUiState.Success(
+        data = SummaryScreenState(
+            isCheckListActive = true,
             checkedItems = emptySet(),
             scanHistory = mockScanList)
     )
