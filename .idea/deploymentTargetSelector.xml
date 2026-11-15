@@ -59,7 +59,7 @@
       </SelectionState>
       <SelectionState runConfigName="PreviewSummaryScreen">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-10-25T17:51:13.298359Z">
+        <DropdownSelection timestamp="2026-11-15T17:58:28.630342Z">
           <Target type="DEFAULT_BOOT">
             <handle>
               <DeviceId pluginId="LocalEmulator" identifier="path=/Users/lamarpetty/.android/avd/Pixel_9a.avd" />

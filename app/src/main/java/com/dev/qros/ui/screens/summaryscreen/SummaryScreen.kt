@@ -220,7 +220,7 @@ fun ScanItem(
         ) {
             Row {
                 Text(text = scanPrefix(scan.type))
-                Text(text = payloadParser(scan.type, scan.payload?.extractUrl()))
+                Text(text = payloadParser(scan.type, scan.payload))
             }
             Text(text = scan.getFormattedTimestamp())
         }

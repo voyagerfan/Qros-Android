@@ -1,5 +1,7 @@
 package com.dev.qros.extensions
 
+private const val NO_NAME_FOUND = "No Name Found"
+
 fun String.extractUrl(): String {
     val urlAnchorPattern = Regex("URL:", RegexOption.IGNORE_CASE)
     val match = urlAnchorPattern.find(this)
@@ -21,16 +23,42 @@ fun String.extractContact(): String {
     val trimmedPayload = this.trim()
 
     return when {
-        // handle a VCARD format
+        // Handle a VCARD format
         trimmedPayload.startsWith("BEGIN:VCARD") -> {
             val line = trimmedPayload.lines().find { it.startsWith("N:", ignoreCase = true) }
-            line?.substringAfter("N:")?.replace(";", " ")?.trim() ?: ""
+                ?: return NO_NAME_FOUND
+
+            val rawValue = line.substringAfter("N:").trim()
+            if (rawValue.isBlank()) return NO_NAME_FOUND
+
+            val parts = rawValue.split(";")
+            val lastName = parts.getOrNull(0)?.trim() ?: ""
+            val firstName = parts.getOrNull(1)?.trim() ?: ""
+
+            val nameList = listOf(firstName, lastName).filter { it.isNotBlank() }
+            if (nameList.isEmpty()) return NO_NAME_FOUND
+
+            nameList.joinToString(" ")
         }
-        // handle a MECARD format
+
+        // Handle a MECARD format
         trimmedPayload.startsWith("MECARD:") -> {
             val match = Regex("N:([^;]+)", RegexOption.IGNORE_CASE).find(trimmedPayload)
-            match?.groups?.get(1)?.value?.replace(",", " ")?.trim() ?: ""
+                ?: return NO_NAME_FOUND
+
+            val rawValue = match.groups[1]?.value?.trim()
+            if (rawValue.isNullOrBlank()) return NO_NAME_FOUND
+
+            val parts = rawValue.split(",")
+            val lastName = parts.getOrNull(0)?.trim() ?: ""
+            val firstName = parts.getOrNull(1)?.trim() ?: ""
+
+            val nameList = listOf(firstName, lastName).filter { it.isNotBlank() }
+            if (nameList.isEmpty()) return NO_NAME_FOUND
+
+            nameList.joinToString(" ")
         }
-        else -> ""
+
+        else -> NO_NAME_FOUND
     }
 }
