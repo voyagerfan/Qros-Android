@@ -479,8 +479,18 @@ fun PreviewScanItemUrl() {
 @Preview
 @Composable
 fun PreviewSummaryScreen() {
+    val mockQrosUiSummaryScreenState = QrosUiState.Success(
+        data = SummaryScreenState(
+            isCheckListActive = false,
+            checkedItems = emptySet(),
+            scanHistory = mockScanList)
+    )
 
-    val mockVcardPayload = """
+    SummaryScreen(scanSummaryState = mockQrosUiSummaryScreenState)
+}
+
+/* -----------  Sample data to preview screens ------------------ */
+private val mockVcardPayload = """
         BEGIN:VCARD
         VERSION:3.0
         N:Doe;Jane;Elizabeth;Ms.;
@@ -496,21 +506,10 @@ fun PreviewSummaryScreen() {
         NOTE:Lead architect for core mobile apps.
         END:VCARD
     """.trimIndent()
-    val mockMeCardPayload = "MECARD:N:Doe,Jane;TEL:5551234567;EMAIL:jane.doe@example.com;NOTE:Senior Developer;BDAY:19920815;ADR:,,100 Tech Way,San Francisco,CA,94105,USA;URL:https://janedoe.dev;;"
-    val mockUrlPayload = "MEBKM:TITLE:Google;URL:https://www.google.com;;"
-
-    val mockScanList = listOf(
-        Scan(uid = 0, type = ScanType.URL, payload = mockUrlPayload, timestamp = System.currentTimeMillis()),
-        Scan(uid = 1, type = ScanType.CONTACT_INFO, payload = mockVcardPayload, timestamp = System.currentTimeMillis()),
-        Scan(uid = 2, type = ScanType.CONTACT_INFO, payload = mockMeCardPayload, timestamp = System.currentTimeMillis())
-    )
-
-    val mockQrosUiSummaryScreenState = QrosUiState.Success(
-        data = SummaryScreenState(
-            isCheckListActive = false,
-            checkedItems = emptySet(),
-            scanHistory = mockScanList)
-    )
-
-    SummaryScreen(scanSummaryState = mockQrosUiSummaryScreenState)
-}
+private const val mockMeCardPayload = "MECARD:N:Doe,Jane;TEL:5551234567;EMAIL:jane.doe@example.com;NOTE:Senior Developer;BDAY:19920815;ADR:,,100 Tech Way,San Francisco,CA,94105,USA;URL:https://janedoe.dev;;"
+private const val mockUrlPayload = "MEBKM:TITLE:Google;URL:https://www.google.com;;"
+private val mockScanList = listOf(
+    Scan(uid = 0, type = ScanType.URL, payload = mockUrlPayload, timestamp = System.currentTimeMillis()),
+    Scan(uid = 1, type = ScanType.CONTACT_INFO, payload = mockVcardPayload, timestamp = System.currentTimeMillis()),
+    Scan(uid = 2, type = ScanType.CONTACT_INFO, payload = mockMeCardPayload, timestamp = System.currentTimeMillis())
+)
