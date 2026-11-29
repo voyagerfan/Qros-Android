@@ -1,7 +1,17 @@
 package com.dev.qros.ui.screens.summaryscreen
 
-import android.annotation.SuppressLint
 import android.util.Log
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,15 +22,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.CropFree
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Person
@@ -30,10 +44,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FloatingToolbarDefaults
-import androidx.compose.material3.FloatingToolbarHorizontalFabPosition
-import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
@@ -42,9 +54,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleFloatingActionButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,6 +63,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -65,17 +77,23 @@ import com.dev.qros.model.SummaryScanItem
 import com.dev.qros.model.SummaryScreenState
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
 fun SummaryScreen(
     scanSummaryState: QrosUiState<SummaryScreenState>,
     retryOnError: () -> Unit = {},
     onItemClick: (SummaryScanItem) -> Unit = {}
 ) {
-    //TODO: Consider "my scans, recent scans, favorites, all scans"
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
-    ) {
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding(),
+        topBar = {
+            if (scanSummaryState is QrosUiState.Success) {
+                SummaryScreenTopBar()
+            }
+        }
+        ) { innerPadding ->
+        //TODO: Consider "my scans, recent scans, favorites, all scans"
         when (scanSummaryState) {
             is QrosUiState.Loading -> {
                 SummaryLoadingScreen()
@@ -84,6 +102,7 @@ fun SummaryScreen(
                 // TODO: Consider adding a favorites feature to the list item
                 val scanList = scanSummaryState.data
                 SummarySuccessScreen(
+                    modifier = Modifier.padding(innerPadding),
                     shouldShowCheckbox = scanList.isCheckListActive,
                     scanList = scanList.scanHistory,
                     onItemClick = { summaryScanItem -> onItemClick(summaryScanItem) }
@@ -101,53 +120,124 @@ fun SummaryScreen(
         }
     }
 }
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun SummaryScreenTopBar() {
-    val vibrantColors = FloatingToolbarDefaults.vibrantFloatingToolbarColors()
-    var isExpanded by rememberSaveable { mutableStateOf(false) }
+    var isSearchExpanded by rememberSaveable { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
+    var currentIconSelected by rememberSaveable { mutableStateOf<ToolBarTool?>(null) }
+    val iconTapHandler: (tappedIcon: ToolBarTool) -> Unit = { tappedIcon ->
+        currentIconSelected = if (currentIconSelected == tappedIcon) null else tappedIcon
+        if (tappedIcon == ToolBarTool.SEARCH && currentIconSelected == null) {
+            isSearchExpanded = false
+        } else if (tappedIcon == ToolBarTool.SEARCH && currentIconSelected == ToolBarTool.SEARCH) {
+            isSearchExpanded = true
+        }
+    }
+    val toolbarScale by animateFloatAsState(
+        targetValue = if (isSearchExpanded) 1f else 1.3f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "toolbarScale"
+    )
 
-    MaterialExpressiveTheme {
-        HorizontalFloatingToolbar(
-            expanded = isExpanded,
-            floatingActionButtonPosition = FloatingToolbarHorizontalFabPosition.Start,
-            floatingActionButton = {
-                ToggleFloatingActionButton(
-                    checked = isExpanded,
-                    onCheckedChange = { isExpanded = it },
-                ) {
-                    val iconVector by remember {
-                        derivedStateOf {
-                            if (checkedProgress > 0.5f) Icons.Default.Close else Icons.Default.Search
-                        }
-                    }
-                    Icon(imageVector = iconVector, contentDescription = null)
-                }
-            },
-            colors = vibrantColors,
+    Column(
+        modifier = Modifier
+            .height(150.dp)
+            .fillMaxWidth()
+            .padding(vertical = 8.dp, horizontal = 16.dp)
+            .animateContentSize(
+                animationSpec = spring(
+                    stiffness = Spring.StiffnessVeryLow,
+                    dampingRatio = Spring.DampingRatioHighBouncy
+                )
+            ),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        AnimatedVisibility(
+            visible = isSearchExpanded,
+            enter = slideInVertically(
+                animationSpec = tween(200)
+            ) + expandVertically(),
+            exit = slideOutHorizontally(
+                animationSpec = spring(
+                    stiffness = Spring.StiffnessHigh
+                )
+            ) + shrinkVertically()
         ) {
             OutlinedTextField(
+                modifier = Modifier.fillMaxWidth(),
                 value = query,
                 onValueChange = { query = it },
                 placeholder = { Text("Search...") },
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Color.Transparent,
-                    unfocusedBorderColor = Color.Transparent
+                    focusedBorderColor = Color.Black,
+                    unfocusedBorderColor = Color.Black
                 )
             )
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Surface(
+            modifier = Modifier.graphicsLayer {
+                scaleX = toolbarScale
+                scaleY = toolbarScale
+            },
+            shape = RoundedCornerShape(28.dp),
+            tonalElevation = 3.dp
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                ToolBarTool.entries.forEach { toolBarTool ->
+                    IconButton(
+                        modifier = Modifier
+                            .padding(horizontal = 8.dp)
+                            .background(
+                                if (toolBarTool == currentIconSelected) Color.LightGray else Color.Transparent,
+                                shape = CircleShape
+                            ),
+                        onClick = {
+                            iconTapHandler(toolBarTool)
+                        }
+                    ) {
+                        Icon(
+                            imageVector = toolBarTool.icon,
+                            contentDescription = toolBarTool.label
+                        )
+                    }
+                }
+            }
         }
     }
 }
 
+enum class ToolBarTool(
+    val icon: ImageVector,
+    val label: String
+) {
+    SEARCH(Icons.Default.Search, "Search"),
+    FAVORITE(Icons.Default.Favorite, "Favorite"),
+    FILTER(Icons.Default.FilterList, "Filter"),
+    SHARE(Icons.Default.Share, "Share")
+}
+
+
 @Composable
 fun SummarySuccessScreen(
+    modifier: Modifier = Modifier,
     scanList: List<Scan>,
     shouldShowCheckbox: Boolean = false,
     onItemClick: (SummaryScanItem) -> Unit = {_ -> }
 ) {
     LazyColumn(
-        modifier = Modifier.fillMaxSize()
+        modifier = modifier.fillMaxSize()
     ) {
         items(scanList, key = { scan -> scan.uid }) {
             ScanItem(
@@ -418,6 +508,18 @@ fun SummaryScreenError(
                 Text("Try Again")
             }
         }
+    }
+}
+
+@Preview
+@Composable
+fun PreviewSummaryTopBar2() {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        SummaryScreenTopBar()
     }
 }
 

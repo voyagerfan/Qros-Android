@@ -42,6 +42,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.androidx.compose.foundation.layout)
     implementation(libs.zxing.core)
     implementation(libs.hilt.android)
     implementation(libs.androidx.navigation.compose)
