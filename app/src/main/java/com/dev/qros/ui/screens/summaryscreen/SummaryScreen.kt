@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.CropFree
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Refresh
@@ -57,7 +58,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -124,11 +124,21 @@ fun SummaryScreen(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun SummaryScreenTopBar() {
+    //TODO: create sealed class for click events, send through a function onEventClick
+    //TODO: create callback viewModel::onEventClick
+    //TODO: parse the sealed class in the viewmodel. update a mutable state, collect in the UI and update it.
     var isSearchExpanded by rememberSaveable { mutableStateOf(false) }
-    var query by remember { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
     var currentIconSelected by rememberSaveable { mutableStateOf<ToolBarTool?>(null) }
+    var isFavorite by rememberSaveable { mutableStateOf(false) }
     val iconTapHandler: (tappedIcon: ToolBarTool) -> Unit = { tappedIcon ->
-        currentIconSelected = if (currentIconSelected == tappedIcon) null else tappedIcon
+        currentIconSelected = if (currentIconSelected == tappedIcon) {
+            if (tappedIcon == ToolBarTool.FAVORITE) isFavorite = false
+            null
+        } else{
+            if (tappedIcon == ToolBarTool.FAVORITE) isFavorite = true
+            tappedIcon
+        }
         if (tappedIcon == ToolBarTool.SEARCH && currentIconSelected == null) {
             isSearchExpanded = false
         } else if (tappedIcon == ToolBarTool.SEARCH && currentIconSelected == ToolBarTool.SEARCH) {
@@ -208,7 +218,7 @@ fun SummaryScreenTopBar() {
                         }
                     ) {
                         Icon(
-                            imageVector = toolBarTool.icon,
+                            imageVector = if (toolBarTool == ToolBarTool.FAVORITE) favoriteSelector(isFavorite) else toolBarTool.icon,
                             contentDescription = toolBarTool.label
                         )
                     }
@@ -218,12 +228,17 @@ fun SummaryScreenTopBar() {
     }
 }
 
+private fun favoriteSelector(isFavorite: Boolean): ImageVector {
+    return if (isFavorite) ToolBarTool.FAVORITE.selectedIcon!! else ToolBarTool.FAVORITE.icon
+}
+
 enum class ToolBarTool(
     val icon: ImageVector,
-    val label: String
+    val label: String,
+    val selectedIcon: ImageVector? = null
 ) {
     SEARCH(Icons.Default.Search, "Search"),
-    FAVORITE(Icons.Default.Favorite, "Favorite"),
+    FAVORITE(Icons.Outlined.FavoriteBorder, "Favorite",Icons.Default.Favorite),
     FILTER(Icons.Default.FilterList, "Filter"),
     SHARE(Icons.Default.Share, "Share")
 }

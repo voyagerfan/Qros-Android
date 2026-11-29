@@ -169,7 +169,7 @@ class QrosViewModel @Inject constructor(
         urlDataDao.saveUrlData(urlData)
     }
 
-    @OptIn(ExperimentalGetImage::class)
+    @androidx.annotation.OptIn(ExperimentalGetImage::class)
     fun processImage(imageProxy: ImageProxy) {
 
         if (_cameraScreenState.value.scanState !is ScanState.Scanning) {
