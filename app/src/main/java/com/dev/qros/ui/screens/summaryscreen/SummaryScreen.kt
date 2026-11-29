@@ -124,7 +124,7 @@ fun SummaryScreen(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun SummaryScreenTopBar() {
-    //TODO: create sealed class for click events, send through a function onEventClick
+    //TODO: create sealed class for click events (filter, share, search, favs), send through a function onEventClick
     //TODO: create callback viewModel::onEventClick
     //TODO: parse the sealed class in the viewmodel. update a mutable state, collect in the UI and update it.
     var isSearchExpanded by rememberSaveable { mutableStateOf(false) }
