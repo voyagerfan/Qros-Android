@@ -1,5 +1,7 @@
 package com.dev.qros.model
 
+import com.dev.qros.ui.screens.summaryscreen.ToolBarTool
+
 data class SummaryScreenState(
     val isCheckListActive: Boolean = false,
     val checkedItems: Set<Int> = emptySet(),
@@ -13,4 +15,5 @@ data class SummaryTopBarUiState(
     val searchQuery: String = "",
     val isFilterMenuOpen: Boolean = false,
     val selectedFilter: SortOrder = SortOrder.NONE,
+    val iconSelected: ToolBarTool? = null
 )

@@ -128,11 +128,9 @@ fun SummaryScreenTopBar(
     topBarUiState: SummaryTopBarUiState,
     onTopBarAction: (SummaryTopBarAction) -> Unit = {}
 ) {
-    //TODO: create sealed class for click events (filter, share, search, favs), send through a function onEventClick
-    //TODO: create callback viewModel::onEventClick
+    //TODO: wire up favorites to use topBarUiState
+    //TODO: use topBarUiState.iconSelected instead of currentIconSelected
     //TODO: parse the sealed class in the viewmodel. update a mutable state, collect in the UI and update it.
-    var isSearchExpanded by rememberSaveable { mutableStateOf(false) }
-    var query by rememberSaveable { mutableStateOf("") }
     var currentIconSelected by rememberSaveable { mutableStateOf<ToolBarTool?>(null) }
     var isFavorite by rememberSaveable { mutableStateOf(false) }
     val iconTapHandler: (tappedIcon: ToolBarTool) -> Unit = { tappedIcon ->
@@ -144,13 +142,13 @@ fun SummaryScreenTopBar(
             tappedIcon
         }
         if (tappedIcon == ToolBarTool.SEARCH && currentIconSelected == null) {
-            isSearchExpanded = false
+            onTopBarAction(SummaryTopBarAction.SearchIconClicked)
         } else if (tappedIcon == ToolBarTool.SEARCH && currentIconSelected == ToolBarTool.SEARCH) {
-            isSearchExpanded = true
+            onTopBarAction(SummaryTopBarAction.SearchIconClicked)
         }
     }
     val toolbarScale by animateFloatAsState(
-        targetValue = if (isSearchExpanded) 1f else 1.3f,
+        targetValue = if (topBarUiState.isSearchExpanded) 1f else 1.3f,
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioMediumBouncy,
             stiffness = Spring.StiffnessMedium
@@ -173,7 +171,7 @@ fun SummaryScreenTopBar(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         AnimatedVisibility(
-            visible = isSearchExpanded,
+            visible = topBarUiState.isSearchExpanded,
             enter = slideInVertically(
                 animationSpec = tween(200)
             ) + expandVertically(),
@@ -185,8 +183,8 @@ fun SummaryScreenTopBar(
         ) {
             OutlinedTextField(
                 modifier = Modifier.fillMaxWidth(),
-                value = query,
-                onValueChange = { query = it },
+                value = topBarUiState.searchQuery,
+                onValueChange = { onTopBarAction(SummaryTopBarAction.SearchQueryChanged(it)) },
                 placeholder = { Text("Search...") },
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = Color.Black,

@@ -42,6 +42,7 @@ import javax.inject.Inject
 import com.dev.qros.model.SummaryScreenState
 import com.dev.qros.model.SummaryTopBarAction
 import com.dev.qros.model.SummaryTopBarUiState
+import com.dev.qros.ui.screens.summaryscreen.ToolBarTool
 import kotlinx.coroutines.flow.update
 
 
@@ -304,19 +305,36 @@ class QrosViewModel @Inject constructor(
     fun onTopBarAction(action: SummaryTopBarAction) {
         when (action) {
             is SummaryTopBarAction.FavoriteClicked -> {
-                _topbarUiState.update { it.copy(isFavorite = !it.isFavorite) }
+                _topbarUiState.update {
+                    it.copy(
+                        isFavorite = !it.isFavorite,
+                        iconSelected = ToolBarTool.FAVORITE
+                    ) }
             }
             is SummaryTopBarAction.FilterIconClicked -> {
-                _topbarUiState.update { it.copy(isFilterMenuOpen = !it.isFilterMenuOpen) }
+                _topbarUiState.update {
+                    it.copy(
+                        isFilterMenuOpen = !it.isFilterMenuOpen,
+                        iconSelected = ToolBarTool.FILTER
+                    ) }
             }
             is SummaryTopBarAction.FilterSelected -> {
                 _topbarUiState.update { it.copy(selectedFilter = action.filterType) }
             }
             is SummaryTopBarAction.SearchIconClicked -> {
-                _topbarUiState.update { it.copy(isSearchExpanded = !it.isSearchExpanded) }
+                _topbarUiState.update {
+                    it.copy(
+                        isSearchExpanded = !it.isSearchExpanded,
+                        iconSelected = ToolBarTool.SEARCH
+                    )
+                }
             }
             is SummaryTopBarAction.ShareClicked -> {
-                TODO("Not yet implemented")
+                _topbarUiState.update {
+                    it.copy(
+                        iconSelected = ToolBarTool.SHARE
+                    )
+                }
             }
             is SummaryTopBarAction.SearchQueryChanged -> {
                 _topbarUiState.update { it.copy(searchQuery = action.query) }
