@@ -14,6 +14,7 @@ import com.dev.qros.model.QrosBarcode
 import com.dev.qros.model.QrosUiState
 import com.dev.qros.model.Scan
 import com.dev.qros.model.ScanState
+import com.dev.qros.model.SortOrder
 import com.dev.qros.model.SummaryScanItem
 import com.dev.qros.model.UrlData
 import com.dev.qros.model.VCardData
@@ -39,6 +40,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import com.dev.qros.model.SummaryScreenState
+import com.dev.qros.model.SummaryTopBarAction
+import com.dev.qros.model.SummaryTopBarUiState
 import kotlinx.coroutines.flow.update
 
 
@@ -112,19 +115,22 @@ class QrosViewModel @Inject constructor(
             )
         )
 
+    // Summary Screen variables
     private val _isCheckListActive = MutableStateFlow(false)
-    val isCheckListActive: StateFlow<Boolean> = _isCheckListActive.asStateFlow()
     private val _checkedItems = MutableStateFlow<Set<Int>>(emptySet())
-    val checkedItems: StateFlow<Set<Int>> = _checkedItems.asStateFlow()
     private val _scanHistory = MutableStateFlow<List<Scan>>(emptyList())
+    private val _topbarUiState = MutableStateFlow(SummaryTopBarUiState())
     val scanSummaryState: StateFlow<QrosUiState<SummaryScreenState>> = combine(
         _isCheckListActive,
         _checkedItems,
-        _scanHistory
-    ) { isListActive, selectedSummaryItems, scanList ->
+        _scanHistory,
+        _topbarUiState
+        // TODO: this will need some work to modify the list base on topbarUiState parsing
+    ) { isListActive, selectedSummaryItems, scanList, topbarUiState ->
         val summaryScreenState = SummaryScreenState(
             isCheckListActive = isListActive,
-            checkedItems = selectedSummaryItems
+            checkedItems = selectedSummaryItems,
+            summaryTopBarUiState = topbarUiState
         )
 
         val mappedScanList = scanList.map { it }
@@ -290,6 +296,30 @@ class QrosViewModel @Inject constructor(
                 currentSet + summaryScanItem.scanInfo.uid
             } else {
                 currentSet - summaryScanItem.scanInfo.uid
+            }
+        }
+    }
+
+    // Summary Screen functions
+    fun onTopBarAction(action: SummaryTopBarAction) {
+        when (action) {
+            is SummaryTopBarAction.FavoriteClicked -> {
+                _topbarUiState.update { it.copy(isFavorite = !it.isFavorite) }
+            }
+            is SummaryTopBarAction.FilterIconClicked -> {
+                _topbarUiState.update { it.copy(isFilterMenuOpen = !it.isFilterMenuOpen) }
+            }
+            is SummaryTopBarAction.FilterSelected -> {
+                _topbarUiState.update { it.copy(selectedFilter = action.filterType) }
+            }
+            is SummaryTopBarAction.SearchIconClicked -> {
+                _topbarUiState.update { it.copy(isSearchExpanded = !it.isSearchExpanded) }
+            }
+            is SummaryTopBarAction.ShareClicked -> {
+                TODO("Not yet implemented")
+            }
+            is SummaryTopBarAction.SearchQueryChanged -> {
+                _topbarUiState.update { it.copy(searchQuery = action.query) }
             }
         }
     }

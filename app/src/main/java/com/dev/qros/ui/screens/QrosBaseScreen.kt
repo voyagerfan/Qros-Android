@@ -82,6 +82,7 @@ import com.dev.qros.ui.BottomSheetScanCta
 import com.dev.qros.ui.components.CameraScreenFab
 import com.dev.qros.ui.screens.camera.camera.CameraScreen
 import com.dev.qros.ui.screens.summaryscreen.SummaryScreen
+import com.dev.qros.ui.screens.summaryscreen.SummaryScreenTopBar
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -89,7 +90,6 @@ import kotlinx.coroutines.launch
 fun QrosMainScreen(viewModel: QrosViewModel) {
 
     val qrosUiState by viewModel.qrosUiState.collectAsStateWithLifecycle()
-    val scanSummaryState by viewModel.scanSummaryState.collectAsStateWithLifecycle()
     val cameraScreenState by viewModel.cameraScreenState.collectAsStateWithLifecycle()
     val summaryScreenState by viewModel.scanSummaryState.collectAsStateWithLifecycle()
 
@@ -217,12 +217,22 @@ fun QrosMainScreen(viewModel: QrosViewModel) {
                 navigation(FileSubGraph.SUMMARY_VIEW.name, route = Pages.FILE_GRAPH.route) {
                     composable(FileSubGraph.SUMMARY_VIEW.name) {
                         SummaryScreen(
-                            scanSummaryState = scanSummaryState,
+                            scanSummaryState = summaryScreenState,
                             retryOnError = {
                                 // TODO: add a retry function to the view model
                             },
                             onItemClick = { summaryScanItem ->
                                 viewModel.updateCheckedList(summaryScanItem)
+                            },
+                            topBar = {
+                                val summaryScreenState = summaryScreenState
+                                if (summaryScreenState is QrosUiState.Success) {
+                                    val currentTopBarState = summaryScreenState.data.summaryTopBarUiState
+                                    SummaryScreenTopBar(
+                                        topBarUiState = currentTopBarState,
+                                        onTopBarAction = viewModel::onTopBarAction
+                                    )
+                                }
                             }
                         )
                     }

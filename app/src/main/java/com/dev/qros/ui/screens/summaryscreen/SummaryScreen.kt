@@ -75,22 +75,23 @@ import com.dev.qros.model.Scan
 import com.dev.qros.model.ScanType
 import com.dev.qros.model.SummaryScanItem
 import com.dev.qros.model.SummaryScreenState
+import com.dev.qros.model.SummaryTopBarAction
+import com.dev.qros.model.SummaryTopBarUiState
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SummaryScreen(
     scanSummaryState: QrosUiState<SummaryScreenState>,
     retryOnError: () -> Unit = {},
-    onItemClick: (SummaryScanItem) -> Unit = {}
+    onItemClick: (SummaryScanItem) -> Unit = {},
+    topBar: @Composable () -> Unit = {}
 ) {
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding(),
         topBar = {
-            if (scanSummaryState is QrosUiState.Success) {
-                SummaryScreenTopBar()
-            }
+            topBar()
         }
         ) { innerPadding ->
         //TODO: Consider "my scans, recent scans, favorites, all scans"
@@ -123,7 +124,10 @@ fun SummaryScreen(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun SummaryScreenTopBar() {
+fun SummaryScreenTopBar(
+    topBarUiState: SummaryTopBarUiState,
+    onTopBarAction: (SummaryTopBarAction) -> Unit = {}
+) {
     //TODO: create sealed class for click events (filter, share, search, favs), send through a function onEventClick
     //TODO: create callback viewModel::onEventClick
     //TODO: parse the sealed class in the viewmodel. update a mutable state, collect in the UI and update it.
@@ -534,7 +538,7 @@ fun PreviewSummaryTopBar2() {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        SummaryScreenTopBar()
+        //SummaryScreenTopBar()
     }
 }
 
@@ -570,7 +574,7 @@ fun PreviewSummaryScreenTopBar() {
        horizontalAlignment = Alignment.CenterHorizontally,
        modifier = Modifier.fillMaxSize()
    ) {
-       SummaryScreenTopBar()
+       //SummaryScreenTopBar()
    }
 }
 
