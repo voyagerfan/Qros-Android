@@ -302,42 +302,43 @@ class QrosViewModel @Inject constructor(
     }
 
     // Summary Screen functions
-    fun onTopBarAction(action: SummaryTopBarAction) {
-        when (action) {
+    fun onTopBarAction(userAction: SummaryTopBarAction) {
+        when (userAction) {
             is SummaryTopBarAction.FavoriteClicked -> {
+                val iconSelected = if (_topbarUiState.value.lastIconSelected == ToolBarTool.FAVORITE) null else ToolBarTool.FAVORITE
                 _topbarUiState.update {
                     it.copy(
                         isFavorite = !it.isFavorite,
-                        iconSelected = ToolBarTool.FAVORITE
+                        lastIconSelected = iconSelected
                     ) }
             }
             is SummaryTopBarAction.FilterIconClicked -> {
                 _topbarUiState.update {
                     it.copy(
                         isFilterMenuOpen = !it.isFilterMenuOpen,
-                        iconSelected = ToolBarTool.FILTER
+                        lastIconSelected = ToolBarTool.FILTER
                     ) }
             }
             is SummaryTopBarAction.FilterSelected -> {
-                _topbarUiState.update { it.copy(selectedFilter = action.filterType) }
+                _topbarUiState.update { it.copy(selectedFilter = userAction.filterType) }
             }
             is SummaryTopBarAction.SearchIconClicked -> {
                 _topbarUiState.update {
                     it.copy(
                         isSearchExpanded = !it.isSearchExpanded,
-                        iconSelected = ToolBarTool.SEARCH
+                        lastIconSelected = ToolBarTool.SEARCH
                     )
                 }
             }
             is SummaryTopBarAction.ShareClicked -> {
                 _topbarUiState.update {
                     it.copy(
-                        iconSelected = ToolBarTool.SHARE
+                        lastIconSelected = ToolBarTool.SHARE
                     )
                 }
             }
             is SummaryTopBarAction.SearchQueryChanged -> {
-                _topbarUiState.update { it.copy(searchQuery = action.query) }
+                _topbarUiState.update { it.copy(searchQuery = userAction.query) }
             }
         }
     }

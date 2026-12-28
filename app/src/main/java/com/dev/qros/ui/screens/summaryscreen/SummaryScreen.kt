@@ -131,22 +131,6 @@ fun SummaryScreenTopBar(
     //TODO: wire up favorites to use topBarUiState
     //TODO: use topBarUiState.iconSelected instead of currentIconSelected
     //TODO: parse the sealed class in the viewmodel. update a mutable state, collect in the UI and update it.
-    var currentIconSelected by rememberSaveable { mutableStateOf<ToolBarTool?>(null) }
-    var isFavorite by rememberSaveable { mutableStateOf(false) }
-    val iconTapHandler: (tappedIcon: ToolBarTool) -> Unit = { tappedIcon ->
-        currentIconSelected = if (currentIconSelected == tappedIcon) {
-            if (tappedIcon == ToolBarTool.FAVORITE) isFavorite = false
-            null
-        } else{
-            if (tappedIcon == ToolBarTool.FAVORITE) isFavorite = true
-            tappedIcon
-        }
-        if (tappedIcon == ToolBarTool.SEARCH && currentIconSelected == null) {
-            onTopBarAction(SummaryTopBarAction.SearchIconClicked)
-        } else if (tappedIcon == ToolBarTool.SEARCH && currentIconSelected == ToolBarTool.SEARCH) {
-            onTopBarAction(SummaryTopBarAction.SearchIconClicked)
-        }
-    }
     val toolbarScale by animateFloatAsState(
         targetValue = if (topBarUiState.isSearchExpanded) 1f else 1.3f,
         animationSpec = spring(
@@ -212,15 +196,15 @@ fun SummaryScreenTopBar(
                         modifier = Modifier
                             .padding(horizontal = 8.dp)
                             .background(
-                                if (toolBarTool == currentIconSelected) Color.LightGray else Color.Transparent,
+                                if (toolBarTool == topBarUiState.lastIconSelected) Color.LightGray else Color.Transparent,
                                 shape = CircleShape
                             ),
                         onClick = {
-                            iconTapHandler(toolBarTool)
+                            onTopBarAction(toolBarTool.actionID)
                         }
                     ) {
                         Icon(
-                            imageVector = if (toolBarTool == ToolBarTool.FAVORITE) favoriteSelector(isFavorite) else toolBarTool.icon,
+                            imageVector = if (toolBarTool == ToolBarTool.FAVORITE) favoriteSelector(topBarUiState.isFavorite) else toolBarTool.icon,
                             contentDescription = toolBarTool.label
                         )
                     }
@@ -237,12 +221,13 @@ private fun favoriteSelector(isFavorite: Boolean): ImageVector {
 enum class ToolBarTool(
     val icon: ImageVector,
     val label: String,
-    val selectedIcon: ImageVector? = null
+    val selectedIcon: ImageVector? = null,
+    val actionID: SummaryTopBarAction
 ) {
-    SEARCH(Icons.Default.Search, "Search"),
-    FAVORITE(Icons.Outlined.FavoriteBorder, "Favorite",Icons.Default.Favorite),
-    FILTER(Icons.Default.FilterList, "Filter"),
-    SHARE(Icons.Default.Share, "Share")
+    SEARCH(Icons.Default.Search, "Search", null, SummaryTopBarAction.SearchIconClicked),
+    FAVORITE(Icons.Outlined.FavoriteBorder, "Favorite",Icons.Default.Favorite, SummaryTopBarAction.FavoriteClicked),
+    FILTER(Icons.Default.FilterList, "Filter", null, SummaryTopBarAction.FilterIconClicked),
+    SHARE(Icons.Default.Share, "Share", null, SummaryTopBarAction.ShareClicked)
 }
 
 
@@ -572,7 +557,9 @@ fun PreviewSummaryScreenTopBar() {
        horizontalAlignment = Alignment.CenterHorizontally,
        modifier = Modifier.fillMaxSize()
    ) {
-       //SummaryScreenTopBar()
+       SummaryScreenTopBar(
+           topBarUiState = SummaryTopBarUiState()
+       )
    }
 }
 
@@ -606,7 +593,10 @@ fun PreviewSummaryScreen() {
             scanHistory = mockScanList)
     )
 
-    SummaryScreen(scanSummaryState = mockQrosUiSummaryScreenState)
+    SummaryScreen(
+        scanSummaryState = mockQrosUiSummaryScreenState,
+        topBar = { SummaryScreenTopBar(topBarUiState = SummaryTopBarUiState()) }
+    )
 }
 
 @Preview

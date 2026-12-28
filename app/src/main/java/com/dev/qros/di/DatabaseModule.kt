@@ -3,6 +3,7 @@ package com.dev.qros.di
 import android.content.Context
 import androidx.room.Room
 import com.dev.qros.roomdb.AppDatabase
+import com.dev.qros.roomdb.MIGRATION_1_2
 import com.dev.qros.roomdb.ScanHistoryDao
 import com.dev.qros.roomdb.UrlDataDao
 import dagger.Module
@@ -23,7 +24,9 @@ object DatabaseModule {
         return Room.databaseBuilder(
             appContext,
             AppDatabase::class.java, "qros_db"
-        ).build()
+        )
+            .addMigrations(MIGRATION_1_2)
+            .build()
     }
 
     @Provides

@@ -15,5 +15,6 @@ data class SummaryTopBarUiState(
     val searchQuery: String = "",
     val isFilterMenuOpen: Boolean = false,
     val selectedFilter: SortOrder = SortOrder.NONE,
-    val iconSelected: ToolBarTool? = null
+    val userSelectedIcon: ToolBarTool? = null,
+    val lastIconSelected: ToolBarTool? = null
 )
