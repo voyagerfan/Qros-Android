@@ -80,7 +80,7 @@ import com.dev.qros.model.getUrl
 import com.dev.qros.model.toVCardString
 import com.dev.qros.ui.BottomSheetScanCta
 import com.dev.qros.ui.components.CameraScreenFab
-import com.dev.qros.ui.screens.camera.camera.CameraScreen
+import com.dev.qros.ui.screens.camerascreen.CameraScreen
 import com.dev.qros.ui.screens.summaryscreen.SummaryScreen
 import com.dev.qros.ui.screens.summaryscreen.SummaryScreenTopBar
 import kotlinx.coroutines.launch

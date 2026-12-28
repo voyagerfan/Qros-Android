@@ -1,4 +1,4 @@
-package com.dev.qros.ui.screens.camera.camera
+package com.dev.qros.ui.screens.camerascreen
 
 import android.Manifest
 import android.content.pm.PackageManager
