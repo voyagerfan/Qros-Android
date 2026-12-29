@@ -224,6 +224,9 @@ fun QrosMainScreen(viewModel: QrosViewModel) {
                             onItemClick = { summaryScanItem ->
                                 viewModel.updateCheckedList(summaryScanItem)
                             },
+                            onNewScanClicked = {
+                                navController.navigate(CameraSubGraph.CAMERA_VIEW.name)
+                            },
                             topBar = {
                                 val summaryScreenState = summaryScreenState
                                 if (summaryScreenState is QrosUiState.Success) {
