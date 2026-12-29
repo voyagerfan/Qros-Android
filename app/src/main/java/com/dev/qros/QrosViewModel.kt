@@ -135,7 +135,11 @@ class QrosViewModel @Inject constructor(
         )
 
         val mappedScanList = scanList.map { it }
-        QrosUiState.Success(data = summaryScreenState.copy(scanHistory = mappedScanList)) as QrosUiState<SummaryScreenState>
+        if (mappedScanList.isEmpty()) {
+            QrosUiState.Empty
+        } else {
+            QrosUiState.Success(data = summaryScreenState.copy(scanHistory = mappedScanList)) as QrosUiState<SummaryScreenState>
+        }
     }
     .flowOn(Dispatchers.Default)
     .catch { e -> emit(QrosUiState.Error(e)) }

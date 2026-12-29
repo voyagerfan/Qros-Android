@@ -108,11 +108,10 @@ fun SummaryScreen(
                     shouldShowCheckbox = scanList.isCheckListActive,
                     scanList = scanList.scanHistory,
                     onItemClick = { summaryScanItem -> onItemClick(summaryScanItem) },
-                    onNewScanClicked = onNewScanClicked
                 )
             }
             is QrosUiState.Empty -> {
-                SummaryEmptyScreen()
+                SummaryEmptyScreen(onNewScanClicked = onNewScanClicked)
             }
             is QrosUiState.Error -> {
                 Log.d("Summary View Error: ", "${scanSummaryState.error}")
@@ -239,20 +238,15 @@ fun SummarySuccessScreen(
     scanList: List<Scan>,
     shouldShowCheckbox: Boolean = false,
     onItemClick: (SummaryScanItem) -> Unit = {_ -> },
-    onNewScanClicked: () -> Unit = {}
 ) {
-    if (scanList.isEmpty()) {
-        SummaryEmptyScreen(onNewScanClicked = { onNewScanClicked() })
-    } else {
-        LazyColumn(
-            modifier = modifier.fillMaxSize()
-        ) {
-            items(scanList, key = { scan -> scan.uid }) {
-                ScanItem(
-                    scan = it,
-                    shouldShowCheckbox = shouldShowCheckbox
-                ) { summaryScanItem -> onItemClick(summaryScanItem) }
-            }
+    LazyColumn(
+        modifier = modifier.fillMaxSize()
+    ) {
+        items(scanList, key = { scan -> scan.uid }) {
+            ScanItem(
+                scan = it,
+                shouldShowCheckbox = shouldShowCheckbox
+            ) { summaryScanItem -> onItemClick(summaryScanItem) }
         }
     }
 }
