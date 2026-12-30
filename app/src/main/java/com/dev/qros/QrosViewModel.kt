@@ -14,13 +14,16 @@ import com.dev.qros.model.QrosBarcode
 import com.dev.qros.model.QrosUiState
 import com.dev.qros.model.Scan
 import com.dev.qros.model.ScanState
-import com.dev.qros.model.SortOrder
 import com.dev.qros.model.SummaryScanItem
+import com.dev.qros.model.SummaryScreenState
+import com.dev.qros.model.SummaryTopBarAction
+import com.dev.qros.model.SummaryTopBarUiState
 import com.dev.qros.model.UrlData
 import com.dev.qros.model.VCardData
 import com.dev.qros.model.mapToQrCodeData
 import com.dev.qros.roomdb.ScanHistoryDao
 import com.dev.qros.roomdb.UrlDataDao
+import com.dev.qros.ui.screens.summaryscreen.ToolBarTool
 import com.google.mlkit.vision.barcode.BarcodeScanner
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
@@ -37,13 +40,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import com.dev.qros.model.SummaryScreenState
-import com.dev.qros.model.SummaryTopBarAction
-import com.dev.qros.model.SummaryTopBarUiState
-import com.dev.qros.ui.screens.summaryscreen.ToolBarTool
-import kotlinx.coroutines.flow.update
 
 
 @HiltViewModel
@@ -126,7 +125,6 @@ class QrosViewModel @Inject constructor(
         _checkedItems,
         _scanHistory,
         _topbarUiState
-        // TODO: this will need some work to modify the list base on topbarUiState parsing
     ) { isListActive, selectedSummaryItems, scanList, topbarUiState ->
         val summaryScreenState = SummaryScreenState(
             isCheckListActive = isListActive,
@@ -314,14 +312,16 @@ class QrosViewModel @Inject constructor(
                     it.copy(
                         isFavorite = !it.isFavorite,
                         lastIconSelected = iconSelected
-                    ) }
+                    )
+                }
             }
             is SummaryTopBarAction.FilterIconClicked -> {
                 _topbarUiState.update {
                     it.copy(
                         isFilterMenuOpen = !it.isFilterMenuOpen,
                         lastIconSelected = ToolBarTool.FILTER
-                    ) }
+                    )
+                }
             }
             is SummaryTopBarAction.FilterSelected -> {
                 _topbarUiState.update { it.copy(selectedFilter = userAction.filterType) }
@@ -336,9 +336,7 @@ class QrosViewModel @Inject constructor(
             }
             is SummaryTopBarAction.ShareClicked -> {
                 _topbarUiState.update {
-                    it.copy(
-                        lastIconSelected = ToolBarTool.SHARE
-                    )
+                    it.copy(lastIconSelected = ToolBarTool.SHARE)
                 }
             }
             is SummaryTopBarAction.SearchQueryChanged -> {
