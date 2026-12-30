@@ -192,8 +192,6 @@ class QrosViewModel @Inject constructor(
 
             barcodeScanner.process(image)
                 .addOnSuccessListener { barcodes ->
-                    if (barcodes.isNotEmpty()) {
-                    }
                     barcodes.forEachIndexed { index, code ->
                         // convert barcode to scan object and insert into database
                         viewModelScope.launch { scanHistoryDao.insertScan(code.toScan()) }
