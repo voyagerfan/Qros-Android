@@ -31,6 +31,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
@@ -170,6 +171,16 @@ fun SummaryScreenTopBar(
                 value = topBarUiState.searchQuery,
                 onValueChange = { onTopBarAction(SummaryTopBarAction.SearchQueryChanged(it)) },
                 placeholder = { Text("Search...") },
+                trailingIcon = {
+                    IconButton(
+                        onClick = { onTopBarAction(SummaryTopBarAction.SearchQueryChanged("")) }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = "Clear Search"
+                        )
+                    }
+                },
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = Color.Black,
                     unfocusedBorderColor = Color.Black
@@ -210,6 +221,9 @@ fun SummaryScreenTopBar(
                                 ) else toolBarTool.icon,
                                 contentDescription = toolBarTool.label
                             )
+                            if (topBarUiState.isSortMenuOpen && toolBarTool == ToolBarTool.SORT) {
+                                // TODO: Add dropdown sort menu (material 3 expressive if possible)
+                            }
                         }
                     }
                 }
@@ -230,7 +244,7 @@ enum class ToolBarTool(
 ) {
     SEARCH(Icons.Default.Search, "Search", null, SummaryTopBarAction.SearchIconClicked),
     FAVORITE(Icons.Outlined.FavoriteBorder, "Favorite",Icons.Default.Favorite, SummaryTopBarAction.FavoriteClicked),
-    FILTER(Icons.Default.FilterList, "Filter", null, SummaryTopBarAction.FilterIconClicked),
+    SORT(Icons.Default.FilterList, "Sort", null, SummaryTopBarAction.SortIconClicked),
     SHARE(Icons.Default.Share, "Share", null, SummaryTopBarAction.ShareClicked)
 }
 

@@ -14,6 +14,7 @@ import com.dev.qros.model.QrosBarcode
 import com.dev.qros.model.QrosUiState
 import com.dev.qros.model.Scan
 import com.dev.qros.model.ScanState
+import com.dev.qros.model.SortOrder
 import com.dev.qros.model.SummaryScanItem
 import com.dev.qros.model.SummaryScreenState
 import com.dev.qros.model.SummaryTopBarAction
@@ -132,11 +133,11 @@ class QrosViewModel @Inject constructor(
             summaryTopBarUiState = topbarUiState
         )
 
-        val mappedScanList = scanList.map { it }
-        if (mappedScanList.isEmpty()) {
+        if (scanList.isEmpty()) {
             QrosUiState.Empty
         } else {
-            QrosUiState.Success(data = summaryScreenState.copy(scanHistory = mappedScanList)) as QrosUiState<SummaryScreenState>
+            val finalScanList = filterAndSortScanList(scanList, topbarUiState)
+            QrosUiState.Success(data = summaryScreenState.copy(scanHistory = finalScanList)) as QrosUiState<SummaryScreenState>
         }
     }
     .flowOn(Dispatchers.Default)
@@ -301,6 +302,34 @@ class QrosViewModel @Inject constructor(
         }
     }
 
+    private fun filterAndSortScanList(scanList: List<Scan>, topBarUiState: SummaryTopBarUiState): List<Scan> {
+        return scanList
+            .filter { scan ->
+                if (topBarUiState.isFavorite) {
+                    scan.isFavorite
+                } else {
+                    true
+                }
+            }
+            .filter { scan ->
+                if (topBarUiState.searchQuery.isNotBlank()) {
+                    scan.payload?.contains(topBarUiState.searchQuery, ignoreCase = true) ?: false
+                } else {
+                    true
+                }
+            }
+            .also {
+                // TODO: will need to find a better way than sorting the raw payload (maybe use string extension to pull the contact)
+                when (topBarUiState.selectedSort) {
+                    SortOrder.ALPHABETICAL -> it.sortedBy { scan -> scan.payload }
+                    SortOrder.REVERSED_ALPHABETICAL -> it.sortedByDescending { scan -> scan.payload }
+                    SortOrder.CHRONOLOGICAL -> it.sortedBy { scan -> scan.timestamp }
+                    SortOrder.REVERSED_CHRONOLOGICAL -> it.sortedByDescending { scan -> scan.timestamp }
+                    SortOrder.NONE -> {}
+                }
+            }
+    }
+
     // Summary Screen functions
     fun onTopBarAction(userAction: SummaryTopBarAction) {
         when (userAction) {
@@ -313,16 +342,16 @@ class QrosViewModel @Inject constructor(
                     )
                 }
             }
-            is SummaryTopBarAction.FilterIconClicked -> {
+            is SummaryTopBarAction.SortIconClicked -> {
                 _topbarUiState.update {
                     it.copy(
-                        isFilterMenuOpen = !it.isFilterMenuOpen,
-                        lastIconSelected = ToolBarTool.FILTER
+                        isSortMenuOpen = !it.isSortMenuOpen,
+                        lastIconSelected = ToolBarTool.SORT
                     )
                 }
             }
-            is SummaryTopBarAction.FilterSelected -> {
-                _topbarUiState.update { it.copy(selectedFilter = userAction.filterType) }
+            is SummaryTopBarAction.SortSelected -> {
+                _topbarUiState.update { it.copy(selectedSort = userAction.sortOrder) }
             }
             is SummaryTopBarAction.SearchIconClicked -> {
                 _topbarUiState.update {

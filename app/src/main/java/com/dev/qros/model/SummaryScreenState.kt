@@ -13,8 +13,8 @@ data class SummaryTopBarUiState(
     val isFavorite: Boolean = false,
     val isSearchExpanded: Boolean = false,
     val searchQuery: String = "",
-    val isFilterMenuOpen: Boolean = false,
-    val selectedFilter: SortOrder = SortOrder.NONE,
+    val isSortMenuOpen: Boolean = false,
+    val selectedSort: SortOrder = SortOrder.NONE,
     val userSelectedIcon: ToolBarTool? = null,
     val lastIconSelected: ToolBarTool? = null
 )

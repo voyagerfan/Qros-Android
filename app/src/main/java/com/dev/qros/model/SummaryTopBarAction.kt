@@ -7,11 +7,11 @@ sealed interface SummaryTopBarAction {
     data object FavoriteClicked : SummaryTopBarAction
     data object ShareClicked : SummaryTopBarAction
     data object SearchIconClicked : SummaryTopBarAction
-    data object FilterIconClicked : SummaryTopBarAction
+    data object SortIconClicked : SummaryTopBarAction
 
     // Data inputs (sent while the search bar or filter dropdown is open)
     data class SearchQueryChanged(val query: String) : SummaryTopBarAction
-    data class FilterSelected(val filterType: SortOrder) : SummaryTopBarAction
+    data class SortSelected(val sortOrder: SortOrder) : SummaryTopBarAction
 }
 
 enum class SortOrder {
