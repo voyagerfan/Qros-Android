@@ -1,4 +1,4 @@
-package com.dev.qros.ui.screens
+package com.dev.qros.ui.screens.settingsscreen
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
