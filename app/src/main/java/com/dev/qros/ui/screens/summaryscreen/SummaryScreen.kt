@@ -10,8 +10,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -48,6 +49,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -56,6 +58,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -160,7 +163,7 @@ fun SummaryScreenTopBar(
             enter = slideInVertically(
                 animationSpec = tween(200)
             ) + expandVertically(),
-            exit = slideOutHorizontally(
+            exit = slideOutVertically(
                 animationSpec = spring(
                     stiffness = Spring.StiffnessHigh
                 )
@@ -193,21 +196,25 @@ fun SummaryScreenTopBar(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 ToolBarTool.entries.forEach { toolBarTool ->
-                    IconButton(
-                        modifier = Modifier
-                            .padding(horizontal = 8.dp)
-                            .background(
-                                if (toolBarTool == topBarUiState.lastIconSelected) Color.LightGray else Color.Transparent,
-                                shape = CircleShape
-                            ),
-                        onClick = {
-                            onTopBarAction(toolBarTool.actionID)
+                    CompositionLocalProvider(LocalRippleConfiguration provides null) {
+                        IconButton(
+                            modifier = Modifier
+                                .padding(horizontal = 8.dp)
+                                .background(
+                                    if (toolBarTool == topBarUiState.lastIconSelected) Color.LightGray else Color.Transparent,
+                                    shape = CircleShape
+                                ),
+                            onClick = {
+                                onTopBarAction(toolBarTool.actionID)
+                            }
+                        ) {
+                            Icon(
+                                imageVector = if (toolBarTool == ToolBarTool.FAVORITE) favoriteSelector(
+                                    topBarUiState.isFavorite
+                                ) else toolBarTool.icon,
+                                contentDescription = toolBarTool.label
+                            )
                         }
-                    ) {
-                        Icon(
-                            imageVector = if (toolBarTool == ToolBarTool.FAVORITE) favoriteSelector(topBarUiState.isFavorite) else toolBarTool.icon,
-                            contentDescription = toolBarTool.label
-                        )
                     }
                 }
             }
@@ -511,18 +518,6 @@ fun SummaryScreenError(
                 Text("Try Again")
             }
         }
-    }
-}
-
-@Preview
-@Composable
-fun PreviewSummaryTopBar2() {
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        //SummaryScreenTopBar()
     }
 }
 
