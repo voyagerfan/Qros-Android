@@ -132,9 +132,6 @@ fun SummaryScreenTopBar(
     topBarUiState: SummaryTopBarUiState,
     onTopBarAction: (SummaryTopBarAction) -> Unit = {}
 ) {
-    //TODO: wire up favorites to use topBarUiState
-    //TODO: use topBarUiState.iconSelected instead of currentIconSelected
-    //TODO: parse the sealed class in the viewmodel. update a mutable state, collect in the UI and update it.
     val toolbarScale by animateFloatAsState(
         targetValue = if (topBarUiState.isSearchExpanded) 1f else 1.3f,
         animationSpec = spring(
