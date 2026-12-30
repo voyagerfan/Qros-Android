@@ -369,6 +369,18 @@ class QrosViewModel @Inject constructor(
             is SummaryTopBarAction.SearchQueryChanged -> {
                 _topbarUiState.update { it.copy(searchQuery = userAction.query) }
             }
+            is SummaryTopBarAction.ClearFilters -> {
+                _topbarUiState.update {
+                    it.copy(
+                        isFavorite = false,
+                        selectedSort = SortOrder.NONE,
+                        isSearchExpanded = false,
+                        isSortMenuOpen = false,
+                        lastIconSelected = null,
+                        searchQuery = "",
+                    )
+                }
+            }
         }
     }
 }

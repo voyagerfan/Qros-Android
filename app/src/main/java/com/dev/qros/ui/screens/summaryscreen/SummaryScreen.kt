@@ -1,5 +1,6 @@
 package com.dev.qros.ui.screens.summaryscreen
 
+
 import android.util.Log
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -33,6 +34,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FilterAltOff
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
@@ -76,6 +78,7 @@ import com.dev.qros.extensions.extractUrl
 import com.dev.qros.model.QrosUiState
 import com.dev.qros.model.Scan
 import com.dev.qros.model.ScanType
+import com.dev.qros.model.SortOrder
 import com.dev.qros.model.SummaryScanItem
 import com.dev.qros.model.SummaryScreenState
 import com.dev.qros.model.SummaryTopBarAction
@@ -202,8 +205,9 @@ fun SummaryScreenTopBar(
                 modifier = Modifier.padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                ToolBarTool.entries.forEach { toolBarTool ->
-                    CompositionLocalProvider(LocalRippleConfiguration provides null) {
+                CompositionLocalProvider(LocalRippleConfiguration provides null) {
+                    ToolBarTool.entries.forEach { toolBarTool ->
+                        if (toolBarTool == ToolBarTool.CLEAR_FILTERS && !shouldShowClearFilterIcon(topBarUiState)) { return@forEach }
                         IconButton(
                             modifier = Modifier
                                 .padding(horizontal = 8.dp)
@@ -236,6 +240,11 @@ private fun favoriteSelector(isFavorite: Boolean): ImageVector {
     return if (isFavorite) ToolBarTool.FAVORITE.selectedIcon!! else ToolBarTool.FAVORITE.icon
 }
 
+// TODO: Consider just making this dependent on topBarUiState.selectedSort only. maybe textfield can clear itself
+private fun shouldShowClearFilterIcon(topBarUiState: SummaryTopBarUiState): Boolean {
+    return topBarUiState.searchQuery.isNotEmpty() || topBarUiState.selectedSort != SortOrder.NONE
+}
+
 enum class ToolBarTool(
     val icon: ImageVector,
     val label: String,
@@ -245,7 +254,8 @@ enum class ToolBarTool(
     SEARCH(Icons.Default.Search, "Search", null, SummaryTopBarAction.SearchIconClicked),
     FAVORITE(Icons.Outlined.FavoriteBorder, "Favorite",Icons.Default.Favorite, SummaryTopBarAction.FavoriteClicked),
     SORT(Icons.Default.FilterList, "Sort", null, SummaryTopBarAction.SortIconClicked),
-    SHARE(Icons.Default.Share, "Share", null, SummaryTopBarAction.ShareClicked)
+    SHARE(Icons.Default.Share, "Share", null, SummaryTopBarAction.ShareClicked),
+    CLEAR_FILTERS(Icons.Default.FilterAltOff, "Clear Filters", null, SummaryTopBarAction.ClearFilters)
 }
 
 
