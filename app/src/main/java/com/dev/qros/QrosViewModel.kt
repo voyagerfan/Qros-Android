@@ -2,7 +2,6 @@ package com.dev.qros
 
 import android.graphics.Bitmap
 import android.util.Log
-import androidx.annotation.OptIn
 import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.ImageProxy
 import androidx.lifecycle.ViewModel
@@ -13,12 +12,19 @@ import com.dev.qros.model.CameraScreenState
 import com.dev.qros.model.QrCodeData
 import com.dev.qros.model.QrosBarcode
 import com.dev.qros.model.QrosUiState
+import com.dev.qros.model.Scan
 import com.dev.qros.model.ScanState
+import com.dev.qros.model.SortOrder
+import com.dev.qros.model.SummaryScanItem
+import com.dev.qros.model.SummaryScreenState
+import com.dev.qros.model.SummaryTopBarAction
+import com.dev.qros.model.SummaryTopBarUiState
 import com.dev.qros.model.UrlData
 import com.dev.qros.model.VCardData
 import com.dev.qros.model.mapToQrCodeData
 import com.dev.qros.roomdb.ScanHistoryDao
 import com.dev.qros.roomdb.UrlDataDao
+import com.dev.qros.ui.screens.summaryscreen.ToolBarTool
 import com.google.mlkit.vision.barcode.BarcodeScanner
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
@@ -31,9 +37,11 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -108,6 +116,37 @@ class QrosViewModel @Inject constructor(
             )
         )
 
+    // Summary Screen variables
+    private val _isCheckListActive = MutableStateFlow(false)
+    private val _checkedItems = MutableStateFlow<Set<Int>>(emptySet())
+    private val _scanHistory = MutableStateFlow<List<Scan>>(emptyList())
+    private val _topbarUiState = MutableStateFlow(SummaryTopBarUiState())
+    val scanSummaryState: StateFlow<QrosUiState<SummaryScreenState>> = combine(
+        _isCheckListActive,
+        _checkedItems,
+        _scanHistory,
+        _topbarUiState
+    ) { isListActive, selectedSummaryItems, scanList, topbarUiState ->
+        val summaryScreenState = SummaryScreenState(
+            isCheckListActive = isListActive,
+            checkedItems = selectedSummaryItems,
+            summaryTopBarUiState = topbarUiState
+        )
+
+        if (scanList.isEmpty()) {
+            QrosUiState.Empty
+        } else {
+            val finalScanList = filterAndSortScanList(scanList, topbarUiState)
+            QrosUiState.Success(data = summaryScreenState.copy(scanHistory = finalScanList)) as QrosUiState<SummaryScreenState>
+        }
+    }
+    .flowOn(Dispatchers.Default)
+    .catch { e -> emit(QrosUiState.Error(e)) }
+    .stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = QrosUiState.Loading
+    )
 
     /* ----------------- ViewModel Functions -------------------- */
 
@@ -140,7 +179,7 @@ class QrosViewModel @Inject constructor(
         urlDataDao.saveUrlData(urlData)
     }
 
-    @OptIn(ExperimentalGetImage::class)
+    @androidx.annotation.OptIn(ExperimentalGetImage::class)
     fun processImage(imageProxy: ImageProxy) {
 
         if (_cameraScreenState.value.scanState !is ScanState.Scanning) {
@@ -154,8 +193,6 @@ class QrosViewModel @Inject constructor(
 
             barcodeScanner.process(image)
                 .addOnSuccessListener { barcodes ->
-                    if (barcodes.isNotEmpty()) {
-                    }
                     barcodes.forEachIndexed { index, code ->
                         // convert barcode to scan object and insert into database
                         viewModelScope.launch { scanHistoryDao.insertScan(code.toScan()) }
@@ -253,5 +290,97 @@ class QrosViewModel @Inject constructor(
             isScanningEnabled = true,
             scanState = ScanState.Error(error = e)
         )
+    }
+
+    fun updateCheckedList(summaryScanItem: SummaryScanItem) {
+        _checkedItems.update { currentSet ->
+            if (summaryScanItem.isChecked) {
+                currentSet + summaryScanItem.scanInfo.uid
+            } else {
+                currentSet - summaryScanItem.scanInfo.uid
+            }
+        }
+    }
+
+    private fun filterAndSortScanList(scanList: List<Scan>, topBarUiState: SummaryTopBarUiState): List<Scan> {
+        return scanList
+            .filter { scan ->
+                if (topBarUiState.isFavorite) {
+                    scan.isFavorite
+                } else {
+                    true
+                }
+            }
+            .filter { scan ->
+                if (topBarUiState.searchQuery.isNotBlank()) {
+                    scan.payload?.contains(topBarUiState.searchQuery, ignoreCase = true) ?: false
+                } else {
+                    true
+                }
+            }
+            .also {
+                // TODO: will need to find a better way than sorting the raw payload (maybe use string extension to pull the contact)
+                when (topBarUiState.selectedSort) {
+                    SortOrder.ALPHABETICAL -> it.sortedBy { scan -> scan.payload }
+                    SortOrder.REVERSED_ALPHABETICAL -> it.sortedByDescending { scan -> scan.payload }
+                    SortOrder.CHRONOLOGICAL -> it.sortedBy { scan -> scan.timestamp }
+                    SortOrder.REVERSED_CHRONOLOGICAL -> it.sortedByDescending { scan -> scan.timestamp }
+                    SortOrder.NONE -> {}
+                }
+            }
+    }
+
+    // Summary Screen functions
+    fun onTopBarAction(userAction: SummaryTopBarAction) {
+        when (userAction) {
+            is SummaryTopBarAction.FavoriteClicked -> {
+                val iconSelected = if (_topbarUiState.value.lastIconSelected == ToolBarTool.FAVORITE) null else ToolBarTool.FAVORITE
+                _topbarUiState.update {
+                    it.copy(
+                        isFavorite = !it.isFavorite,
+                        lastIconSelected = iconSelected
+                    )
+                }
+            }
+            is SummaryTopBarAction.SortIconClicked -> {
+                _topbarUiState.update {
+                    it.copy(
+                        isSortMenuOpen = !it.isSortMenuOpen,
+                        lastIconSelected = ToolBarTool.SORT
+                    )
+                }
+            }
+            is SummaryTopBarAction.SortSelected -> {
+                _topbarUiState.update { it.copy(selectedSort = userAction.sortOrder) }
+            }
+            is SummaryTopBarAction.SearchIconClicked -> {
+                _topbarUiState.update {
+                    it.copy(
+                        isSearchExpanded = !it.isSearchExpanded,
+                        lastIconSelected = ToolBarTool.SEARCH
+                    )
+                }
+            }
+            is SummaryTopBarAction.ShareClicked -> {
+                _topbarUiState.update {
+                    it.copy(lastIconSelected = ToolBarTool.SHARE)
+                }
+            }
+            is SummaryTopBarAction.SearchQueryChanged -> {
+                _topbarUiState.update { it.copy(searchQuery = userAction.query) }
+            }
+            is SummaryTopBarAction.ClearFilters -> {
+                _topbarUiState.update {
+                    it.copy(
+                        isFavorite = false,
+                        selectedSort = SortOrder.NONE,
+                        isSearchExpanded = false,
+                        isSortMenuOpen = false,
+                        lastIconSelected = null,
+                        searchQuery = "",
+                    )
+                }
+            }
+        }
     }
 }
