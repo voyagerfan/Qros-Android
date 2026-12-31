@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.dev.qros.roomdb.AppDatabase
 import com.dev.qros.roomdb.MIGRATION_1_2
+import com.dev.qros.roomdb.MIGRATION_2_3
 import com.dev.qros.roomdb.ScanHistoryDao
 import com.dev.qros.roomdb.UrlDataDao
 import dagger.Module
@@ -25,7 +26,7 @@ object DatabaseModule {
             appContext,
             AppDatabase::class.java, "qros_db"
         )
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
             .build()
     }
 

@@ -15,7 +15,7 @@ xzingCore = "3.5.4"
 navigationCompose = "2.9.8"
 cameraXVersion = "1.6.0"
 mlkitBarcode = "17.3.0"
-material3 = "1.5.0-alpha28"
+material3 = "1.6.0-alpha03"
 roomKtx = "2.8.4"
 foundationLayout = "1.13.0"
 

@@ -74,6 +74,7 @@ import com.dev.qros.model.QrCodeSubGraph
 import com.dev.qros.model.QrosBarcode
 import com.dev.qros.model.QrosUiState
 import com.dev.qros.model.ScanMenuAction
+import com.dev.qros.model.SettingsSubGraph
 import com.dev.qros.model.UrlData
 import com.dev.qros.model.VCardData
 import com.dev.qros.model.getUrl
@@ -81,6 +82,7 @@ import com.dev.qros.model.toVCardString
 import com.dev.qros.ui.BottomSheetScanCta
 import com.dev.qros.ui.components.CameraScreenFab
 import com.dev.qros.ui.screens.camerascreen.CameraScreen
+import com.dev.qros.ui.screens.settingsscreen.SettingsScreen
 import com.dev.qros.ui.screens.summaryscreen.SummaryScreen
 import com.dev.qros.ui.screens.summaryscreen.SummaryScreenTopBar
 import kotlinx.coroutines.launch
@@ -238,6 +240,11 @@ fun QrosMainScreen(viewModel: QrosViewModel) {
                                 }
                             }
                         )
+                    }
+                }
+                navigation(SettingsSubGraph.SETTINGS_VIEW.name, route = Pages.SETTINGS_GRAPH.route) {
+                    composable(SettingsSubGraph.SETTINGS_VIEW.name) {
+                        SettingsScreen()
                     }
                 }
             }

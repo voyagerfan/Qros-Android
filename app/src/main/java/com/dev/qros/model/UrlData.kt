@@ -4,7 +4,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import androidx.room.ColumnInfo
 
-@Entity
+@Entity(tableName = "qr_codes")
 data class UrlData(
     @PrimaryKey(autoGenerate = true) val uid: Int = 0,
     @ColumnInfo val name: String,

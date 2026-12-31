@@ -8,7 +8,7 @@ import com.dev.qros.model.UrlData
 
 @Database(
     entities = [UrlData::class, Scan::class],
-    version = 2,
+    version = 3,
     exportSchema = true
 )
 

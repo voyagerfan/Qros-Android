@@ -41,3 +41,8 @@ enum class FileSubGraph {
     SUMMARY_VIEW,
     ACTIONS
 }
+
+enum class SettingsSubGraph {
+    SETTINGS_VIEW,
+    DEVELOPER_SETTINGS
+}
