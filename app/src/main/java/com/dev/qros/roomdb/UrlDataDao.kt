@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface UrlDataDao {
-    @Query("SELECT * from urldata")
+    @Query("SELECT * from qr_codes")
     fun getAllUrlData(): Flow<List<UrlData>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
